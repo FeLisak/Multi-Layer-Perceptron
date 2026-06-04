@@ -1,0 +1,7 @@
+numpy>=1.24
+matplotlib>=3.7
+scikit-learn>=1.3
+tensorflow>=2.13      # para keras.datasets.mnist (ou use pytorch abaixo)
+# torch>=2.0          # alternativa ao tensorflow para carregar o MNIST
+# torchvision>=0.15
+jupyter>=1.0

@@ -28,6 +28,7 @@ class MLP:
         return a
 
     def backward(self, y):
+        N = y.shape[0]
         grads = {}
         delta = cross_entropy_softmax_grad(self.cache[f"a{self.n_layers}"], y)
 
@@ -35,9 +36,8 @@ class MLP:
             a_prev = self.cache[f"a{l - 1}"]
             W = self.params[f"W{l}"]
 
-            # sum over batch — not normalized by N yet
-            grads[f"W{l}"] = a_prev.T @ delta
-            grads[f"b{l}"] = np.sum(delta, axis=0, keepdims=True)
+            grads[f"W{l}"] = a_prev.T @ delta / N
+            grads[f"b{l}"] = np.sum(delta, axis=0, keepdims=True) / N
 
             if l > 1:
                 delta = (delta @ W.T) * relu_grad(self.cache[f"z{l - 1}"])

@@ -52,3 +52,32 @@ class MLP:
 
     def accuracy(self, X, y_labels):
         return float(np.mean(self.predict(X) == y_labels))
+
+
+def gradient_check(model, X_sample, y_sample, eps=1e-5, param_key="W1", max_checks=25):
+    model.forward(X_sample)
+    grads_analytical = model.backward(y_sample)
+
+    param = model.params[param_key]
+    grad_ana = grads_analytical[param_key]
+    diffs = []
+
+    for count, idx in enumerate(np.ndindex(*param.shape)):
+        if count >= max_checks:
+            break
+
+        original = param[idx]
+
+        param[idx] = original + eps
+        loss_plus = model.compute_loss(model.forward(X_sample), y_sample)
+
+        param[idx] = original - eps
+        loss_minus = model.compute_loss(model.forward(X_sample), y_sample)
+
+        param[idx] = original
+
+        grad_num = (loss_plus - loss_minus) / (2 * eps)
+        rel_diff = abs(grad_num - grad_ana[idx]) / (abs(grad_num) + abs(grad_ana[idx]) + 1e-12)
+        diffs.append(rel_diff)
+
+    return float(np.max(diffs))

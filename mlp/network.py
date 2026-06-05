@@ -1,6 +1,6 @@
 import numpy as np
-from .activations import relu, softmax
-from .losses import cross_entropy
+from .activations import relu, relu_grad, softmax
+from .losses import cross_entropy, cross_entropy_softmax_grad
 
 
 class MLP:
@@ -14,7 +14,6 @@ class MLP:
         rng = np.random.default_rng(seed)
         for l in range(1, len(layer_sizes)):
             fan_in = layer_sizes[l - 1]
-            # He initialization: keeps gradient variance stable across layers with ReLU
             self.params[f"W{l}"] = rng.normal(0, np.sqrt(2.0 / fan_in), (fan_in, layer_sizes[l]))
             self.params[f"b{l}"] = np.zeros((1, layer_sizes[l]))
 
@@ -27,6 +26,23 @@ class MLP:
             a = softmax(z) if l == self.n_layers else relu(z)
             self.cache[f"a{l}"] = a
         return a
+
+    def backward(self, y):
+        grads = {}
+        delta = cross_entropy_softmax_grad(self.cache[f"a{self.n_layers}"], y)
+
+        for l in range(self.n_layers, 0, -1):
+            a_prev = self.cache[f"a{l - 1}"]
+            W = self.params[f"W{l}"]
+
+            # sum over batch — not normalized by N yet
+            grads[f"W{l}"] = a_prev.T @ delta
+            grads[f"b{l}"] = np.sum(delta, axis=0, keepdims=True)
+
+            if l > 1:
+                delta = (delta @ W.T) * relu_grad(self.cache[f"z{l - 1}"])
+
+        return grads
 
     def compute_loss(self, y_hat, y):
         return cross_entropy(y_hat, y)

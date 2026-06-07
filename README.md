@@ -47,7 +47,7 @@ jupyter notebook notebooks\experimentos.ipynb
 
 **Se o kernel aparecer como "não disponível":** feche e reabra o VSCode na pasta raiz do projeto. O `.vscode/settings.json` vai re-apontar para o `.venv` local. Se o `.venv` não existir, crie-o conforme a seção macOS/Linux acima antes de reabrir.
 
-O notebook detecta automaticamente se o TensorFlow ou o PyTorch está disponível para carregar o MNIST. As figuras geradas são salvas em `results/`.
+O MNIST é carregado via `scikit-learn` (`fetch_openml`), sem dependência de frameworks de deep learning. As figuras geradas são salvas em `results/`.
 
 ## Arquitetura Escolhida
 
